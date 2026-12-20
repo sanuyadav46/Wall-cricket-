@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wall Cricket Pro - Tournament & Voice</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: center;
+      margin: 0;
+      padding: 12px;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 460px;
+      margin: 0 auto 15px auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    h2, h3 { margin: 4px 0 12px 0; color: #38bdf8; }
+    label { display: block; text-align: left; font-size: 0.85rem; color: #cbd5e1; margin-top: 8px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 9px;
+      margin-top: 4px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      box-sizing: border-box;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    button {
+      padding: 11px 14px;
+      margin: 5px 3px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .primary-btn { background: #38bdf8; color: #0f172a; width: 100%; margin: 10px 0 0 0; font-size: 1.05rem; }
+    .gold-btn { background: #facc15; color: #422006; width: 100%; margin: 10px 0 0 0; font-size: 1.05rem; }
+    .danger-btn { background: #dc2626; color: white; font-size: 0.85rem; }
+    .action-btn { background: #475569; color: white; font-size: 0.85rem; }
+    .mic-btn { background: #22c55e; color: #052e16; width: 100%; margin: 0 0 10px 0; font-size: 1.05rem; }
+    .mic-btn.active { background: #ef4444; color: white; }
+
+    /* Scoreboard */
+    .match-badge {
+      display: inline-block;
+      background: #334155;
+      color: #fde047;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    .team-name { font-size: 1.4rem; font-weight: bold; color: #38bdf8; }
+    .score { font-size: 3.1rem; font-weight: 800; margin: 4px 0; }
+    .details { font-size: 0.95rem; color: #94a3b8; margin-bottom: 12px; }
+    .players-box {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+    .player-row { display: flex; justify-content: space-between; margin: 4px 0; }
+    .striker { color: #fde047; font-weight: bold; }
+    .bowler-row { border-top: 1px solid #334155; padding-top: 6px; margin-top: 6px; color: #38bdf8; }
+    .status {
+      background: #064e3b;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #a7f3d0;
+      margin-bottom: 10px;
+      min-height: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .run-btn { background: #334155; color: white; margin: 0; }
+    .out-btn { background: #dc2626; color: white; margin: 0; }
+
+    /* Points Table & Fixtures */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td { padding: 8px 5px; border-bottom: 1px solid #1e293b; text-align: center; }
+    th { background: #334155; color: #38bdf8; }
+    td:first-child, th:first-child { text-align: left; padding-left: 10px; font-weight: bold; }
+    .fixture-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+    .fixture-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .fixture-teams { font-size: 1rem; font-weight: bold; color: #f8fafc; margin-bottom: 6px; }
+    .fixture-result { font-size: 0.85rem; color: #4ade80; font-weight: bold; }
+    .fixture-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .fixture-actions button { flex: 1; padding: 7px; font-size: 0.82rem; margin: 0; }
+    .champ-banner {
+      background: linear-gradient(135deg, #ca8a04, #facc15);
+      color: #1e293b;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      margin-bottom: 14px;
+    }
+    .team-setup-box {
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 10px;
+      text-align: left;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- 1. HOME SCREEN -->
+<div class="card" id="homeScreen">
+  <h2>🏏 Wall Cricket Pro</h2>
+  <p style="color:#94a3b8; font-size:0.9rem;">Voice Commentary + Live Scoreboard</p>
+  <button class="primary-btn" onclick="showScreen('quickSetupScreen')">⚡ Quick Match (1v1)</button>
+  <button class="gold-btn" onclick="openTournament()">🏆 4-Team Tournament</button>
+</div>
+
+<!-- 2. QUICK MATCH SETUP -->
+<div class="card hidden" id="quickSetupScreen">
+  <h2>⚡ Quick Match Setup</h2>
+  <label>Batting First (Team 1)</label>
+  <select id="qTeam1" onchange="loadQuickSquads()">
+    <option value="INDIA">India</option>
+    <option value="PAKISTAN">Pakistan</option>
+    <option value="AUSTRALIA">Australia</option>
+    <option value="ENGLAND">England</option>
+  </select>
+  <textarea id="qPlayers1" rows="2"></textarea>
+
+  <label>Opponent / Bowling First (Team 2)</label>
+  <select id="qTeam2" onchange="loadQuickSquads()">
+    <option value="AUSTRALIA">Australia</option>
+    <option value="PAKISTAN">Pakistan</option>
+    <option value="INDIA">India</option>
+    <option value="ENGLAND">England</option>
+  </select>
+  <textarea id="qPlayers2" rows="2"></textarea>
+
+  <label>Total Overs</label>
+  <input type="number" id="qOvers" value="5" min="1" max="50" />
+
+  <button class="primary-btn" onclick="startQuickMatch()">🚀 Start Match</button>
+  <button class="action-btn" style="width:100%; margin:8px 0 0 0;" onclick="showScreen('homeScreen')">⬅️ Back</button>
+</div>
+
+<!-- 3. TOURNAMENT SETUP -->
+<div class="card hidden" id="tournSetupScreen">
+  <h2>🏆 New 4-Team Tournament</h2>
+  <label>Tournament Name</label>
+  <input type="text" id="tName" value="Varanda World Cup 2026" />
+
+  <label>Overs per Match</label>
+  <input type="number" id="tOvers" value="5" min="1" max="20" />
+
+  <div id="tTeamsContainer"></div>
+
+  <button class="gold-btn" onclick="createTournament()">🔥 Start Tournament</button>
+  <button class="action-btn" style="width:100%; margin:8px 0 0 0;" onclick="showScreen('homeScreen')">⬅️ Back</button>
+</div>
+
+<!-- 4. TOURNAMENT HUB -->
+<div class="card hidden" id="tournHubScreen">
+  <h2 id="hubTitle">🏆 Tournament</h2>
+  <div id="champBanner" class="champ-banner hidden"></div>
+
+  <h3 style="text-align:left; font-size:0.95rem;">📊 Points Table</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Team</th><th>M</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>NRR</th>
+      </tr>
+    </thead>
+    <tbody id="pointsTableBody"></tbody>
+  </table>
+
+  <h3 style="text-align:left; font-size:0.95rem;" id="stageTitle">📅 Matches</h3>
+  <div id="fixturesList"></div>
+
+  <div style="margin-top: 12px;">
+    <button class="action-btn" onclick="showScreen('homeScreen')">🏠 Home</button>
+    <button class="danger-btn" onclick="resetTournament()">🗑️ Reset Tournament</button>
+  </div>
+</div>
+
+<!-- 5. MATCH SCREEN -->
+<div class="card hidden" id="matchScreen">
+  <div class="match-badge" id="matchBadge">QUICK MATCH</div>
+  <div class="team-name" id="teamName">INDIA</div>
+  <div class="score" id="scoreDisplay">0 / 0</div>
+  <div class="details">
+    Overs: <span id="oversDisplay">0.0 / 5</span> |
+    <span id="targetDisplay">1st Innings</span>
+  </div>
+
+  <div class="players-box">
+    <div class="player-row striker">
+      <span id="strikerName">Rohit Sharma *</span>
+      <span id="strikerStats">0 (0)</span>
+    </div>
+    <div class="player-row">
+      <span id="nonStrikerName">Virat Kohli</span>
+      <span id="nonStrikerStats">0 (0)</span>
+    </div>
+    <div class="player-row bowler-row">
+      <span id="bowlerName">⚾ Mitchell Starc</span>
+      <span id="bowlerStats">0.0 - 0 - 0</span>
+    </div>
+  </div>
+
+  <div class="status" id="statusText">"Start Mic" dabao, commentary shuru hogi!</div>
+
+  <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎤 Start Mic & Commentary</button>
+
+  <div class="grid">
+    <button class="run-btn" onclick="addEvent('dot')">0</button>
+    <button class="run-btn" onclick="addEvent('one')">1</button>
+    <button class="run-btn" onclick="addEvent('two')">2</button>
+    <button class="run-btn" onclick="addEvent('three')">3</button>
+    <button class="run-btn" onclick="addEvent('four')">4</button>
+    <button class="run-btn" onclick="addEvent('six')">6</button>
+    <button class="run-btn" onclick="addEvent('wide')">WD</button>
+    <button class="out-btn" onclick="addEvent('out')">OUT</button>
+  </div>
+
+  <button class="gold-btn hidden" id="superOverBtn" onclick="startSuperOver()">⚡ Match Tied! Play 1-Over Super Over</button>
+  <button class="primary-btn hidden" id="saveTournBtn" onclick="finishTournamentMatch()">📊 Save Result & Back to Table</button>
+
+  <div style="margin-top: 10px;">
+    <button class="action-btn" onclick="announceNextBall()">🔊 Repeat</button>
+    <button class="action-btn" onclick="undoLast()">↩️ Undo</button>
+    <button class="action-btn" id="switchInnBtn" onclick="switchInnings()">🔄 2nd Innings</button>
+    <button class="action-btn" onclick="exitMatch()">🚪 Exit</button>
+  </div>
+</div>
+
+<script>
+  const PRESET_SQUADS = {
+    INDIA: ["Rohit Sharma", "Virat Kohli", "Suryakumar Yadav", "Hardik Pandya", "Rishabh Pant", "Jasprit Bumrah", "Mohammed Shami"],
+    PAKISTAN: ["Babar Azam", "Mohammad Rizwan", "Fakhar Zaman", "Shaheen Afridi", "Naseem Shah", "Haris Rauf", "Shadab Khan"],
+    AUSTRALIA: ["Travis Head", "Mitchell Starc", "Pat Cummins", "Glenn Maxwell", "Steve Smith", "Josh Hazlewood", "Adam Zampa"],
+    ENGLAND: ["Jos Buttler", "Phil Salt", "Ben Stokes", "Jofra Archer", "Mark Wood", "Liam Livingstone", "Adil Rashid"]
+  };
+
+  const STORAGE_KEY = "wall_cricket_tournament_v1";
+
+  // Screen Navigation
+  function showScreen(id) {
+    stopMic();
+    ["homeScreen", "quickSetupScreen", "tournSetupScreen", "tournHubScreen", "matchScreen"]
+      .forEach(s => document.getElementById(s).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+  }
+
+  // Quick Match Setup Init
+  function loadQuickSquads() {
+    const t1 = document.getElementById("qTeam1").value;
+    const t2 = document.getElementById("qTeam2").value;
+    document.getElementById("qPlayers1").value = PRESET_SQUADS[t1].join(", ");
+    document.getElementById("qPlayers2").value = PRESET_SQUADS[t2].join(", ");
+  }
+  loadQuickSquads();
+
+  // Build Tournament 4-Team Inputs
+  function buildTournSetupInputs() {
+    const defaults = ["INDIA", "PAKISTAN", "AUSTRALIA", "ENGLAND"];
+    const container = document.getElementById("tTeamsContainer");
+    container.innerHTML = "";
+    defaults.forEach((team, idx) => {
+      container.innerHTML += `
+        <div class="team-setup-box">
+          <label style="margin-top:0; color:#38bdf8;">Team ${idx + 1} Name</label>
+          <input type="text" id="tTeamName_${idx}" value="${team}" />
+          <label>Players (comma separated)</label>
+          <textarea id="tTeamPlayers_${idx}" rows="2">${PRESET_SQUADS[team].join(", ")}</textarea>
+        </div>
+      `;
+    });
+  }
+  buildTournSetupInputs();
+
+  // ================= TOURNAMENT ENGINE =================
+  let tournament = null;
+
+  function loadTournamentData() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }
+
+  function saveTournamentData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tournament));
+  }
+
+  function openTournament() {
+    tournament = loadTournamentData();
+    if (tournament) {
+      renderTournamentHub();
+      showScreen("tournHubScreen");
+    } else {
+      showScreen("tournSetupScreen");
+    }
+  }
+
+  function createTournament() {
+    const name = document.getElementById("tName").value.trim() || "Wall Cricket Cup";
+    const overs = parseInt(document.getElementById("tOvers").value) || 5;
+    const teams = [];
+    const squads = {};
+    const stats = {};
+
+    for (let i = 0; i < 4; i++) {
+      const tName = document.getElementById(`tTeamName_${i}`).value.trim().toUpperCase();
+      const players = document.getElementById(`tTeamPlayers_${i}`).value.split(",").map(s => s.trim()).filter(Boolean);
+      if (!tName || players.length < 2) {
+        alert(`Team ${i + 1} ka naam aur kam se kam 2 players daalo!`);
+        return;
+      }
+      if (teams.includes(tName)) {
+        alert("Saari 4 teams ke naam alag hone chahiye!");
+        return;
+      }
+      teams.push(tName);
+      squads[tName] = players;
+      stats[tName] = { m: 0, w: 0, l: 0, t: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 };
+    }
+
+    // 6 Round-Robin League Matches
+    const fixtures = [
+      { id: "L1", stage: "League Match 1", type: "league", t1: teams[0], t2: teams[1], done: false, result: "", winner: null },
+      { id: "L2", stage: "League Match 2", type: "league", t1: teams[2], t2: teams[3], done: false, result: "", winner: null },
+      { id: "L3", stage: "League Match 3", type: "league", t1: teams[0], t2: teams[2], done: false, result: "", winner: null },
+      { id: "L4", stage: "League Match 4", type: "league", t1: teams[1], t2: teams[3], done: false, result: "", winner: null },
+      { id: "L5", stage: "League Match 5", type: "league", t1: teams[0], t2: teams[3], done: false, result: "", winner: null },
+      { id: "L6", stage: "League Match 6", type: "league", t1: teams[1], t2: teams[2], done: false, result: "", winner: null }
+    ];
+
+    tournament = { name, overs, teams, squads, stats, fixtures, champion: null };
+    saveTournamentData();
+    renderTournamentHub();
+    showScreen("tournHubScreen");
+  }
+
+  function calcNRR(st) {
+    const forRate = st.of > 0 ? st.rf / st.of : 0;
+    const againstRate = st.oa > 0 ? st.ra / st.oa : 0;
+    return forRate - againstRate;
+  }
+
+  function getSortedStandings() {
+    return [...tournament.teams].sort((a, b) => {
+      const sa = tournament.stats[a], sb = tournament.stats[b];
+      if (sb.pts !== sa.pts) return sb.pts - sa.pts;
+      return calcNRR(sb) - calcNRR(sa);
+    });
+  }
+
+  function checkAndUnlockKnockouts() {
+    const leagueMatches = tournament.fixtures.filter(f => f.type === "league");
+    const hasSF = tournament.fixtures.some(f => f.type === "sf");
+    if (leagueMatches.every(f => f.done) && !hasSF) {
+      const ranked = getSortedStandings();
+      tournament.fixtures.push(
+        { id: "SF1", stage: "Semi-Final 1 (#1 vs #4)", type: "sf", t1: ranked[0], t2: ranked[3], done: false, result: "", winner: null },
+        { id: "SF2", stage: "Semi-Final 2 (#2 vs #3)", type: "sf", t1: ranked[1], t2: ranked[2], done: false, result: "", winner: null }
+      );
+    }
+
+    const sfMatches = tournament.fixtures.filter(f => f.type === "sf");
+    const hasFinal = tournament.fixtures.some(f => f.type === "final");
+    if (sfMatches.length === 2 && sfMatches.every(f => f.done) && !hasFinal) {
+      tournament.fixtures.push({
+        id: "FINAL",
+        stage: "🏆 GRAND FINAL",
+        type: "final",
+        t1: sfMatches[0].winner,
+        t2: sfMatches[1].winner,
+        done: false,
+        result: "",
+        winner: null
+      });
+    }
+  }
+
+  function renderTournamentHub() {
+    checkAndUnlockKnockouts();
+    saveTournamentData();
+
+    document.getElementById("hubTitle").innerText = `🏆 ${tournament.name}`;
+    const champEl = document.getElementById("champBanner");
+    if (tournament.champion) {
+      champEl.innerText = `🏆 CHAMPION: ${tournament.champion} 🎉`;
+      champEl.classList.remove("hidden");
+    } else {
+      champEl.classList.add("hidden");
+    }
+
+    // Points Table
+    const ranked = getSortedStandings();
+    const tbody = document.getElementById("pointsTableBody");
+    tbody.innerHTML = "";
+    ranked.forEach((t, i) => {
+      const s = tournament.stats[t];
+      const nrr = calcNRR(s);
+      const nrrText = (nrr >= 0 ? "+" : "") + nrr.toFixed(2);
+      tbody.innerHTML += `
+        <tr>
+          <td>${i + 1}. ${t}</td>
+          <td>${s.m}</td><td>${s.w}</td><td>${s.l}</td><td>${s.t}</td>
+          <td style="color:#fde047; font-weight:bold;">${s.pts}</td>
+          <td>${nrrText}</td>
+        </tr>
+      `;
+    });
+
+    // Fixtures
+    const list = document.getElementById("fixturesList");
+    list.innerHTML = "";
+    tournament.fixtures.forEach((f, idx) => {
+      let bodyHtml = "";
+      if (f.done) {
+        bodyHtml = `<div class="fixture-result">✅ ${f.result}</div>`;
+      } else {
+        bodyHtml = `
+          <div style="font-size:0.78rem; color:#94a3b8;">Batting First: <strong style="color:#38bdf8;">${f.t1}</strong></div>
+          <div class="fixture-actions">
+            <button class="action-btn" onclick="swapFixtureToss(${idx})">🪙 Swap Bat 1st</button>
+            <button class="primary-btn" style="margin:0;" onclick="playTournamentFixture(${idx})">▶ Play Match</button>
+          </div>
+        `;
+      }
+      list.innerHTML += `
+        <div class="fixture-card">
+          <div class="fixture-header">
+            <span>${f.stage}</span>
+            <span>${tournament.overs} Overs</span>
+          </div>
+          <div class="fixture-teams">${f.t1} vs ${f.t2}</div>
+          ${bodyHtml}
+        </div>
+      `;
+    });
+  }
+
+  function swapFixtureToss(idx) {
+    const f = tournament.fixtures[idx];
+    [f.t1, f.t2] = [f.t2, f.t1];
+    saveTournamentData();
+    renderTournamentHub();
+  }
+
+  function resetTournament() {
+    if (confirm("Poora tournament aur points table delete karna hai?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      tournament = null;
+      showScreen("tournSetupScreen");
+    }
+  }
+
+  // ================= MATCH ENGINE =================
+  let activeFixtureIdx = null; // null = Quick Match
+  let isSuperOver = false;
+  let maxOvers = 5;
+  let battingTeamName = "", bowlingTeamName = "";
+  let battingSquad = [], bowlingSquad = [];
+  let innings = 1, target = null, matchOver = false;
+  let inn1Summary = null, inn2Summary = null, matchWinner = null, matchResultText = "";
+
+  let runs = 0, wickets = 0, balls = 0;
+  let strikerIdx = 0, nonStrikerIdx = 1, nextBatIdx = 2, bowlerIdx = 0;
+  let batStats = {}, bowlStats = {}, history = [];
+
+  function startQuickMatch() {
+    const t1 = document.getElementById("qTeam1").value;
+    const t2 = document.getElementById("qTeam2").value;
+    const p1 = document.getElementById("qPlayers1").value.split(",").map(s => s.trim()).filter(Boolean);
+    const p2 = document.getElementById("qPlayers2").value.split(",").map(s => s.trim()).filter(Boolean);
+    const ov = parseInt(document.getElementById("qOvers").value) || 5;
+
+    if (p1.length < 2 || p2.length < 2) {
+      alert("Dono teams mein kam se kam 2 players daalo!");
+      return;
+    }
+
+    activeFixtureIdx = null;
+    isSuperOver = false;
+    launchMatch("⚡ QUICK MATCH", t1, p1, t2, p2, ov);
+  }
+
+  function playTournamentFixture(idx) {
+    activeFixtureIdx = idx;
+    isSuperOver = false;
+    const f = tournament.fixtures[idx];
+    launchMatch(
+      `🏆 ${f.stage.toUpperCase()}`,
+      f.t1, [...tournament.squads[f.t1]],
+      f.t2, [...tournament.squads[f.t2]],
+      tournament.overs
+    );
+  }
+
+  function launchMatch(badge, t1, s1, t2, s2, ov) {
+    maxOvers = ov;
+    battingTeamName = t1;
+    bowlingTeamName = t2;
+    battingSquad = s1;
+    bowlingSquad = s2;
+    innings = 1;
+    target = null;
+    matchOver = false;
+    inn1Summary = null;
+    inn2Summary = null;
+    matchWinner = null;
+    matchResultText = "";
+
+    document.getElementById("matchBadge").innerText = badge;
+    document.getElementById("saveTournBtn").classList.add("hidden");
+    document.getElementById("superOverBtn").classList.add("hidden");
+    document.getElementById("switchInnBtn").classList.remove("hidden");
+
+    initInnings();
+    showScreen("matchScreen");
+  }
+
+  function initInnings() {
+    runs = 0; wickets = 0; balls = 0;
+    strikerIdx = 0; nonStrikerIdx = 1; nextBatIdx = 2;
+    bowlerIdx = 0; history = [];
+    batStats = {}; bowlStats = {};
+    battingSquad.forEach(p => batStats[p] = { r: 0, b: 0 });
+    bowlingSquad.forEach(p => bowlStats[p] = { b: 0, r: 0, w: 0 });
+    document.getElementById("statusText").innerText = `"Start Mic" dabao, commentary shuru hogi!`;
+    updateUI();
+  }
+
+  function startSuperOver() {
+    isSuperOver = true;
+    const f = tournament.fixtures[activeFixtureIdx];
+    launchMatch(
+      `⚡ SUPER OVER - ${f.stage.toUpperCase()}`,
+      f.t1, [...tournament.squads[f.t1]],
+      f.t2, [...tournament.squads[f.t2]],
+      1
+    );
+    speak("Super Over! One over shootout begins.");
+  }
+
+  // ================= VOICE ENGINE =================
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null, isListening = false, isSpeaking = false;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'en-IN';
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event) => {
+      if (isSpeaking || matchOver) return;
+      const transcript = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
+      document.getElementById("statusText").innerText = `Suna: "${transcript}"`;
+      handleVoiceCommand(transcript);
+    };
+
+    recognition.onend = () => {
+      if (isListening && !matchOver) {
+        try { recognition.start(); } catch (e) {}
+      }
+    };
+  }
+
+  function toggleMic() {
+    if (!recognition) {
+      alert("Voice command ke liye Chrome browser use karo.");
+      return;
+    }
+    if (!isListening) {
+      isListening = true;
+      try { recognition.start(); } catch (e) {}
+      const btn = document.getElementById("micBtn");
+      btn.innerText = "🔴 Stop Mic (Listening...)";
+      btn.classList.add("active");
+      announceNextBall();
+    } else {
+      stopMic();
+    }
+  }
+
+  function stopMic() {
+    isListening = false;
+    if (recognition) {
+      try { recognition.stop(); } catch (e) {}
+    }
+    const btn = document.getElementById("micBtn");
+    if (btn) {
+      btn.innerText = "🎤 Start Mic & Commentary";
+      btn.classList.remove("active");
+    }
+    window.speechSynthesis.cancel();
+    isSpeaking = false;
+  }
+
+  function getBallOrdinal(ballInOver) {
+    return ["first", "second", "third", "fourth", "fifth", "last"][ballInOver] || "next";
+  }
+
+  function announceNextBall() {
+    if (matchOver) return;
+    const striker = battingSquad[strikerIdx];
+    const bowler = bowlingSquad[bowlerIdx];
+    const text = `${bowler} to ${striker}, ${getBallOrdinal(balls % 6)} ball.`;
+    document.getElementById("statusText").innerText = `🎙️ ${text} (Waiting for result...)`;
+    speak(text);
+  }
+
+  function handleVoiceCommand(cmd) {
+    if (cmd.includes("six") || cmd.includes("chhakka") || cmd.includes("6")) addEvent("six");
+    else if (cmd.includes("four") || cmd.includes("chauka") || cmd.includes("4")) addEvent("four");
+    else if (cmd.includes("three") || cmd.includes("teen") || cmd.includes("3")) addEvent("three");
+    else if (cmd.includes("two") || cmd.includes("double") || cmd.includes("do") || cmd.includes("2")) addEvent("two");
+    else if (cmd.includes("one") || cmd.includes("single") || cmd.includes("ek") || cmd.includes("1")) addEvent("one");
+    else if (cmd.includes("dot") || cmd.includes("zero") || cmd.includes("0")) addEvent("dot");
+    else if (cmd.includes("wide")) addEvent("wide");
+    else if (cmd.includes("no ball")) addEvent("noball");
+    else if (cmd.includes("out") || cmd.includes("wicket")) addEvent("out");
+    else if (cmd.includes("undo")) undoLast();
+  }
+
+  function addEvent(type) {
+    if (matchOver) return;
+
+    history.push(JSON.parse(JSON.stringify({
+      runs, wickets, balls, strikerIdx, nonStrikerIdx, nextBatIdx, bowlerIdx, batStats, bowlStats
+    })));
+
+    const striker = battingSquad[strikerIdx];
+    const bowler = bowlingSquad[bowlerIdx];
+    let commentary = "";
+    let legalBall = true;
+
+    if (type === "dot") {
+      batStats[striker].b++; bowlStats[bowler].b++; balls++;
+      commentary = "Dot ball.";
+    } else if (type === "one") {
+      runs += 1; batStats[striker].r += 1; batStats[striker].b++;
+      bowlStats[bowler].r += 1; bowlStats[bowler].b++; balls++;
+      [strikerIdx, nonStrikerIdx] = [nonStrikerIdx, strikerIdx];
+      commentary = "Single taken.";
+    } else if (type === "two") {
+      runs += 2; batStats[striker].r += 2; batStats[striker].b++;
+      bowlStats[bowler].r += 2; bowlStats[bowler].b++; balls++;
+      commentary = "Two runs.";
+    } else if (type === "three") {
+      runs += 3; batStats[striker].r += 3; batStats[striker].b++;
+      bowlStats[bowler].r += 3; bowlStats[bowler].b++; balls++;
+      [strikerIdx, nonStrikerIdx] = [nonStrikerIdx, strikerIdx];
+      commentary = "Three runs!";
+    } else if (type === "four") {
+      runs += 4; batStats[striker].r += 4; batStats[striker].b++;
+      bowlStats[bowler].r += 4; bowlStats[bowler].b++; balls++;
+      commentary = `Brilliant shot by ${striker}! Four runs!`;
+    } else if (type === "six") {
+      runs += 6; batStats[striker].r += 6; batStats[striker].b++;
+      bowlStats[bowler].r += 6; bowlStats[bowler].b++; balls++;
+      commentary = `Massive hit by ${striker}! Huge six!`;
+    } else if (type === "wide") {
+      runs += 1; bowlStats[bowler].r += 1; legalBall = false;
+      commentary = "Wide ball.";
+    } else if (type === "noball") {
+      runs += 1; bowlStats[bowler].r += 1; legalBall = false;
+      commentary = "No ball! Free hit.";
+    } else if (type === "out") {
+      wickets++; batStats[striker].b++; bowlStats[bowler].b++; bowlStats[bowler].w++; balls++;
+      commentary = `Out! ${striker} is gone!`;
+      if (nextBatIdx < battingSquad.length) strikerIdx = nextBatIdx++;
+    }
+
+    if (legalBall && balls % 6 === 0 && balls < maxOvers * 6) {
+      [strikerIdx, nonStrikerIdx] = [nonStrikerIdx, strikerIdx];
+      bowlerIdx = (bowlerIdx + 1) % bowlingSquad.length;
+      commentary += " End of the over.";
+    }
+
+    updateUI();
+
+    const maxWickets = isSuperOver ? 2 : (battingSquad.length - 1);
+    const allOut = wickets >= maxWickets;
+    const oversDone = balls >= maxOvers * 6;
+
+    // 2nd Innings Target Chased
+    if (innings === 2 && runs >= target) {
+      const wktsLeft = maxWickets - wickets;
+      endMatch(battingTeamName, `${battingTeamName} won by ${wktsLeft} wkts`, commentary, false);
+      return;
+    }
+
+    if (allOut || oversDone) {
+      if (innings === 1) {
+        inn1Summary = { team: battingTeamName, runs, wickets, balls, allOut };
+        speak(commentary + ` Innings complete! ${battingTeamName} made ${runs} for ${wickets}. Click 2nd Innings to start chase.`);
+      } else {
+        if (runs === target - 1) {
+          endMatch("TIE", "Match Tied", commentary, allOut);
+        } else {
+          const margin = (target - 1) - runs;
+          endMatch(bowlingTeamName, `${bowlingTeamName} won by ${margin} runs`, commentary, allOut);
+        }
+      }
+      return;
+    }
+
+    speak(commentary, () => {
+      setTimeout(() => { if (!matchOver) announceNextBall(); }, 600);
+    });
+  }
+
+  function endMatch(winner, resultText, lastCommentary, inn2AllOut) {
+    matchOver = true;
+    matchWinner = winner;
+    matchResultText = isSuperOver ? `${winner} won via Super Over` : resultText;
+    inn2Summary = { team: battingTeamName, runs, wickets, balls, allOut: inn2AllOut };
+
+    document.getElementById("targetDisplay").innerText = matchResultText + " 🏆";
+    document.getElementById("switchInnBtn").classList.add("hidden");
+
+    if (activeFixtureIdx !== null) {
+      const f = tournament.fixtures[activeFixtureIdx];
+      if (winner === "TIE" && f.type !== "league") {
+        // Knockout tie -> Super Over required!
+        document.getElementById("superOverBtn").classList.remove("hidden");
+        speak(lastCommentary + " Match tied! Click Play Super Over to decide the winner.");
+        return;
+      }
+      document.getElementById("saveTournBtn").classList.remove("hidden");
+    }
+
+    speak(lastCommentary + " " + matchResultText + "!");
+  }
+
+  function switchInnings() {
+    if (innings === 2) return;
+    if (!inn1Summary) {
+      inn1Summary = { team: battingTeamName, runs, wickets, balls, allOut: false };
+    }
+    target = runs + 1;
+    innings = 2;
+    [battingTeamName, bowlingTeamName] = [bowlingTeamName, battingTeamName];
+    [battingSquad, bowlingSquad] = [bowlingSquad, battingSquad];
+    document.getElementById("switchInnBtn").classList.add("hidden");
+    initInnings();
+    speak(`${battingTeamName} batting now. Target is ${target} runs.`, () => {
+      setTimeout(() => announceNextBall(), 600);
+    });
+  }
+
+  function finishTournamentMatch() {
+    const f = tournament.fixtures[activeFixtureIdx];
+    if (!f.done) {
+      f.done = true;
+      f.winner = matchWinner;
+      f.result = matchResultText;
+
+      // League matches update Points Table & NRR
+      if (f.type === "league") {
+        const t1 = inn1Summary.team;
+        const t2 = inn2Summary.team;
+        const s1 = tournament.stats[t1];
+        const s2 = tournament.stats[t2];
+
+        s1.m++; s2.m++;
+        if (matchWinner === "TIE") {
+          s1.t++; s2.t++; s1.pts += 1; s2.pts += 1;
+        } else if (matchWinner === t1) {
+          s1.w++; s2.l++; s1.pts += 2;
+        } else {
+          s2.w++; s1.l++; s2.pts += 2;
+        }
+
+        // Official NRR rule: All-out counts as full quota of overs
+        const o1 = inn1Summary.allOut ? maxOvers : Math.max(inn1Summary.balls / 6, 1/6);
+        const o2 = inn2Summary.allOut ? maxOvers : Math.max(inn2Summary.balls / 6, 1/6);
+
+        s1.rf += inn1Summary.runs; s1.of += o1;
+        s1.ra += inn2Summary.runs; s1.oa += o2;
+
+        s2.rf += inn2Summary.runs; s2.of += o2;
+        s2.ra += inn1Summary.runs; s2.oa += o1;
+      }
+
+      if (f.type === "final") {
+        tournament.champion = matchWinner;
+      }
+
+      saveTournamentData();
+    }
+
+    renderTournamentHub();
+    showScreen("tournHubScreen");
+  }
+
+  function undoLast() {
+    if (history.length === 0) return;
+    const prev = history.pop();
+    ({ runs, wickets, balls, strikerIdx, nonStrikerIdx, nextBatIdx, bowlerIdx, batStats, bowlStats } = prev);
+    matchOver = false;
+    document.getElementById("saveTournBtn").classList.add("hidden");
+    document.getElementById("superOverBtn").classList.add("hidden");
+    updateUI();
+    speak("Last ball undone.");
+  }
+
+  function exitMatch() {
+    stopMic();
+    if (activeFixtureIdx !== null) {
+      renderTournamentHub();
+      showScreen("tournHubScreen");
+    } else {
+      showScreen("homeScreen");
+    }
+  }
+
+  function updateUI() {
+    document.getElementById("teamName").innerText = battingTeamName;
+    document.getElementById("scoreDisplay").innerText = `${runs} / ${wickets}`;
+    document.getElementById("oversDisplay").innerText = `${Math.floor(balls / 6)}.${balls % 6} / ${maxOvers}`;
+
+    const sName = battingSquad[strikerIdx] || "-";
+    const nsName = battingSquad[nonStrikerIdx] || "-";
+    const bName = bowlingSquad[bowlerIdx] || "-";
+
+    document.getElementById("strikerName").innerText = `${sName} *`;
+    document.getElementById("strikerStats").innerText = batStats[sName] ? `${batStats[sName].r} (${batStats[sName].b})` : "0 (0)";
+
+    document.getElementById("nonStrikerName").innerText = nsName;
+    document.getElementById("nonStrikerStats").innerText = batStats[nsName] ? `${batStats[nsName].r} (${batStats[nsName].b})` : "0 (0)";
+
+    const bs = bowlStats[bName] || { b: 0, r: 0, w: 0 };
+    document.getElementById("bowlerName").innerText = `⚾ ${bName}`;
+    document.getElementById("bowlerStats").innerText = `${Math.floor(bs.b / 6)}.${bs.b % 6} - ${bs.r} - ${bs.w}`;
+
+    if (innings === 2 && !matchOver) {
+      const need = target - runs;
+      const remBalls = (maxOvers * 6) - balls;
+      document.getElementById("targetDisplay").innerText = `Need ${need} in ${remBalls} balls`;
+    } else if (innings === 1) {
+      document.getElementById("targetDisplay").innerText = "1st Innings";
+    }
+  }
+
+  function speak(text, onDone) {
+    window.speechSynthesis.cancel();
+    isSpeaking = true;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-IN';
+    utter.rate = 1.05;
+    utter.onend = () => {
+      isSpeaking = false;
+      if (onDone) onDone();
+    };
+    window.speechSynthesis.speak(utter);
+  }
+</script>
+
+</body>
+</html>
